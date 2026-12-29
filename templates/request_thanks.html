@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thank you · {{ company }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+</head>
+<body class="public">
+<div class="public-wrap">
+  <div class="card empty">
+    <div class="empty-ico ok">✓</div>
+    <h2>Thanks! We got your request.</h2>
+    <p>Someone from {{ company }} will contact you shortly.</p>
+    {% if request_reference %}<p>Request reference <code>{{ request_reference }}</code></p>{% endif %}
+    <a class="btn" href="{{ url_for('request_form') }}">Submit another request</a>
+  </div>
+</div>
+</body>
+</html>

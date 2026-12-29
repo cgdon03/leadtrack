@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request a Quote · {{ company }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+</head>
+<body class="public">
+{% import "_macros.html" as m with context %}
+<div class="public-wrap">
+  <div class="public-head">
+    <span class="logo">✓</span>
+    <h1>{{ company }}</h1>
+    <p class="sub">Tell us what you need and we'll get back to you quickly.</p>
+  </div>
+  {% if errors %}<div class="flash flash-error">Please fix the highlighted fields below.</div>{% endif %}
+  {% if form_message %}<div class="flash flash-error" role="alert">{{ form_message }}</div>{% endif %}
+  <form method="post" class="card form-card" novalidate>
+    <input type="hidden" name="submission_id" value="{{ submission_id }}">
+    <div class="grid-2">
+      {{ m.field('name', 'Your name', lead, errors, required=True, placeholder='e.g. Jane Smith') }}
+      {{ m.field('phone', 'Phone', lead, errors, type='tel', placeholder='(555) 123-4567') }}
+      {{ m.field('email', 'Email', lead, errors, type='email', placeholder='jane@example.com') }}
+      {{ m.field('address', 'Service address', lead, errors, placeholder='Street, city') }}
+    </div>
+    {{ m.select('service', 'What do you need help with?', SERVICES, lead.get('service'), errors) }}
+    <div class="field">
+      <label for="f-description">Describe the problem</label>
+      <textarea id="f-description" name="description" rows="4" placeholder="What's going on? When did it start?">{{ lead.get('description') or '' }}</textarea>
+    </div>
+    <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button class="btn btn-primary btn-block" type="submit">Request a quote</button>
+  </form>
+</div>
+</body>
+</html>

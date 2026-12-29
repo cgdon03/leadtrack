@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ lead.name }}{% endblock %}
+{% block content %}
+{% set fs = lead|fu_state %}
+<a class="back" href="{{ url_for('leads') }}">← All leads</a>
+<div class="page-head">
+  <div class="title-row"><span class="avatar lg">{{ lead.name|initials }}</span>
+    <div><h1>{{ lead.name }}</h1><p class="sub">{{ lead.service }} · added {{ lead.created_at|day }}</p></div></div>
+  <div class="btn-row">
+    <a class="btn" href="{{ url_for('lead_edit', lead_id=lead.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('lead_delete', lead_id=lead.id) }}" data-confirm="Delete {{ lead.name }} and all of their activity? This cannot be undone.">
+      <button class="btn btn-danger" type="submit">Delete</button></form>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>Customer</h2></div>
+      <dl class="dl">
+        <dt>Phone</dt><dd>{% if lead.phone %}<a href="tel:{{ lead.phone }}">{{ lead.phone }}</a>{% else %}<span class="muted">—</span>{% endif %}</dd>
+        <dt>Email</dt><dd>{% if lead.email %}<a href="mailto:{{ lead.email }}">{{ lead.email }}</a>{% else %}<span class="muted">—</span>{% endif %}</dd>
+        <dt>Address</dt><dd>{{ lead.address or '—' }}</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Job</h2></div>
+      <dl class="dl">
+        <dt>Service</dt><dd>{{ lead.service }}</dd>
+        <dt>Source</dt><dd>{{ lead.source }}</dd>
+        {% if request_reference %}<dt>Request reference</dt><dd><code>{{ request_reference }}</code></dd>{% endif %}
+        <dt>Problem</dt><dd>{{ lead.description or '—' }}</dd>
+      </dl>
+      {% if lead.notes %}<div class="notes"><strong>Notes</strong><p>{{ lead.notes }}</p></div>{% endif %}
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card" id="costs">
+      <div class="card-head"><h2>Recorded job costs</h2></div>
+      {% if costs %}
+      <p>Total recorded <strong>{{ '${:,.2f}'.format(cost_total) }}</strong></p>
+      <ul>{% for cost in costs %}<li>{{ cost.description }} · {{ '${:,.2f}'.format(cost.cents / 100) }} · {{ cost.reference }}</li>{% endfor %}</ul>
+      {% else %}<p class="muted">No costs recorded. Actual job cost is unknown.</p>{% endif %}
+      <form method="post" action="{{ url_for('lead_cost', lead_id=lead.id) }}" class="log-form">
+        <label>Description <input name="description" maxlength="300" required></label>
+        <label>Receipt reference <input name="reference" maxlength="100" required></label>
+        <label>Amount ($) <input name="amount" type="number" min="0.01" max="10000000" step="0.01" required></label>
+        <button class="btn btn-primary" type="submit">Record cost</button>
+      </form>
+    </section>
+    <section class="card status-card">
+      <div class="kv"><span class="muted">Status</span>{{ m.badge(lead.status) }}</div>
+      <div class="kv"><span class="muted">Estimated value</span><strong class="big">{{ lead.value|money }}</strong></div>
+      <div class="kv"><span class="muted">Follow-up</span>{{ m.followup(lead) }}</div>
+      <form method="post" action="{{ url_for('lead_status', lead_id=lead.id) }}" class="inline-form">
+        <label class="sr" for="st">Change status</label>
+        <select id="st" name="status">{% for s in STATUSES %}<option{% if s == lead.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <button class="btn" type="submit">Update status</button>
+      </form>
+      <form method="post" action="{{ url_for('lead_followup', lead_id=lead.id) }}" class="inline-form">
+        <input type="hidden" name="action" value="set">
+        <label class="sr" for="fu">Follow-up date</label>
+        <input id="fu" type="date" name="date" value="{{ lead.follow_up or '' }}" required>
+        <button class="btn" type="submit">Set date</button>
+      </form>
+      {% if lead.follow_up %}
+      <form method="post" action="{{ url_for('lead_followup', lead_id=lead.id) }}" class="inline-form">
+        <input type="hidden" name="action" value="clear"><button class="btn btn-ghost btn-sm" type="submit">Clear follow-up</button></form>
+      {% endif %}
+    </section>
+
+    <section class="card" id="activity">
+      <div class="card-head"><h2>Activity history</h2></div>
+      <form method="post" action="{{ url_for('lead_activity', lead_id=lead.id) }}" class="log-form">
+        <div class="type-pills" role="radiogroup" aria-label="Activity type">
+          {% for t in ACTIVITY_TYPES %}
+          <label><input type="radio" name="type" value="{{ t }}"{% if loop.first %} checked{% endif %}><span>{{ t }}</span></label>
+          {% endfor %}
+        </div>
+        <textarea name="note" rows="2" placeholder="What happened? (optional except for notes)" aria-label="Activity details"></textarea>
+        <button class="btn btn-primary" type="submit">Log activity</button>
+      </form>
+      <ul class="timeline">
+        {% for a in activities %}
+        <li>{{ m.activity_icon(a.type) }}
+          <div class="grow"><strong>{{ a.type }}</strong> <small class="muted">· {{ a.created_at|when }}</small>
+            {% if a.note %}<p>{{ a.note }}</p>{% endif %}</div></li>
+        {% else %}
+        <li class="empty small"><p>No activity yet. Log your first call or note above.</p></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Import leads{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Import leads</h1>
+  <p class="sub">Bring in leads from a spreadsheet. Export it as CSV from Excel or Google Sheets.</p></div></div>
+
+{% if result %}
+<div class="card">
+  <div class="flash {{ 'flash-success' if result.imported else 'flash-error' }}" style="margin-bottom:0">
+    {{ result.imported }} lead{{ '' if result.imported == 1 else 's' }} imported{% if result.skipped %}, {{ result.skipped|length }} skipped{% endif %}.
+  </div>
+  {% if result.skipped %}
+  <h2 class="section-title">Skipped rows</h2>
+  <ul class="plain">{% for n, why in result.skipped %}<li><strong>Row {{ n }}:</strong> {{ why }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if result.imported %}<p><a class="btn btn-primary" href="{{ url_for('leads') }}">View leads</a></p>{% endif %}
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="card form-card">
+  <div class="field">
+    <label for="f-file">CSV file</label>
+    <input id="f-file" type="file" name="file" accept=".csv,text/csv" required>
+  </div>
+  <button class="btn btn-primary" type="submit">Import</button>
+</form>
+
+<section class="card form-card">
+  <h2>Columns</h2>
+  <p><strong>name</strong> is required. Optional: phone, email, address, service, description, source, value, status, follow_up (YYYY-MM-DD), notes.
+     Common alternatives like "Customer", "Phone Number" or "Estimate" are recognised. Unknown services or sources are saved as "Other"; unknown statuses become "New".</p>
+  <a class="btn" href="{{ url_for('import_template') }}">⬇ Download template</a>
+</section>
+{% endblock %}

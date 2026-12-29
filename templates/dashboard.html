@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Dashboard</h1><p class="sub">Here's where your leads stand today.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('lead_new') }}">+ New Lead</a>
+</div>
+
+<section class="stat-grid dash-grid">
+  <a class="stat" href="{{ url_for('leads') }}"><span class="stat-label">Total leads</span><span class="stat-num">{{ stats.total }}</span></a>
+  <a class="stat s-new" href="{{ url_for('leads', status='New') }}"><span class="stat-label">New</span><span class="stat-num">{{ stats.counts['New'] }}</span></a>
+  <a class="stat s-contacted" href="{{ url_for('leads', status='Contacted') }}"><span class="stat-label">Contacted</span><span class="stat-num">{{ stats.counts['Contacted'] }}</span></a>
+  <a class="stat s-scheduled" href="{{ url_for('leads', status='Estimate Scheduled') }}"><span class="stat-label">Est. scheduled</span><span class="stat-num">{{ stats.counts['Estimate Scheduled'] }}</span></a>
+  <a class="stat s-sent" href="{{ url_for('leads', status='Estimate Sent') }}"><span class="stat-label">Estimates sent</span><span class="stat-num">{{ stats.counts['Estimate Sent'] }}</span></a>
+  <a class="stat s-won" href="{{ url_for('leads', status='Won') }}"><span class="stat-label">Won</span><span class="stat-num">{{ stats.counts['Won'] }}</span></a>
+  <a class="stat s-lost" href="{{ url_for('leads', status='Lost') }}"><span class="stat-label">Lost</span><span class="stat-num">{{ stats.counts['Lost'] }}</span></a>
+  <a class="stat s-due {{ 'alert' if stats.due }}" href="{{ url_for('followups') }}"><span class="stat-label">Follow-up due</span><span class="stat-num">{{ stats.due }}</span></a>
+</section>
+
+<section class="money-grid">
+  <a class="stat s-sent" href="{{ url_for('leads', sort='value') }}"><span class="stat-label">Estimated pipeline</span><span class="stat-num">{{ stats.pipeline|money }}</span><small>open leads, not yet won or lost</small></a>
+  <a class="stat s-won" href="{{ url_for('reports') }}"><span class="stat-label">Won job value</span><span class="stat-num">{{ stats.won_revenue|money }}</span><small>from {{ stats.counts['Won'] }} won job{{ '' if stats.counts['Won'] == 1 else 's' }}</small></a>
+</section>
+
+<div class="two-col">
+  <section class="card">
+    <div class="card-head"><h2>Follow-ups due</h2><a href="{{ url_for('followups') }}">View all</a></div>
+    {% if due %}
+    <ul class="list">
+      {% for l in due %}
+      <li><a class="row-link" href="{{ url_for('lead_detail', lead_id=l.id) }}">
+        <span class="avatar">{{ l.name|initials }}</span>
+        <span class="grow"><strong>{{ l.name }}</strong><small>{{ l.service }} · {{ l.value|money }}</small></span>
+        {{ m.followup(l) }}
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty small"><div class="empty-ico ok">✓</div><p><strong>You're all caught up.</strong><br>No follow-ups are due today.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Recent activity</h2></div>
+    {% if activity %}
+    <ul class="timeline">
+      {% for a in activity %}
+      <li>{{ m.activity_icon(a.type) }}
+        <div class="grow"><a href="{{ url_for('lead_detail', lead_id=a.lead_id) }}"><strong>{{ a.lead_name }}</strong></a>
+          <span class="muted"> · {{ a.type }}</span>
+          {% if a.note %}<p>{{ a.note }}</p>{% endif %}
+          <small class="muted">{{ a.created_at|when }}</small></div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty small"><p>No activity yet. Log a call, text, or note on any lead.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+/* Dark mode, keyboard focus and reduced motion on top of style.css. */
+:root { --primary-text: #fff; --focus: #b45309; --surface: #eaeef5; --muted: #5a6478; --new: #1d4ed8; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181f; --card: #1d232d; --text: #edf0f4; --muted: #a5afbd; --line: #37404d;
+    --primary: #8ab4f8; --primary-dark: #a9c8fb; --primary-text: #10203a; --focus: #fbbf24;
+    --surface: #283040; --side: #0f1319; --side-text: #c3ccd8; --shadow: none;
+    --new: #a3c4ff; --new-bg: #1e3a66; --contacted: #cdb4ff; --contacted-bg: #3b2a5c;
+    --scheduled: #8be0ee; --scheduled-bg: #17424b; --sent: #f8cf7c; --sent-bg: #473412;
+    --followup: #ffb788; --followup-bg: #4a2e1b; --won: #86dcae; --won-bg: #1b4230;
+    --lost: #ffa39c; --lost-bg: #512826;
+  }
+}
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.btn, input, select, textarea, .type-pills span { background: var(--card); color: var(--text); border-color: var(--line); }
+.btn:hover, .row-link:hover, .table.responsive tbody tr:hover, .table th, .topbar { background: var(--surface); }
+.btn-primary, .sidebar nav a.active, .type-pills input:checked + span { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-ghost { background: transparent; }
+.logo, .public-head .logo { color: var(--primary-text); }
+.notes { background: var(--sent-bg); border-color: var(--sent); color: var(--sent); }
+.has-error input, .has-error select { background: var(--lost-bg); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ 'New Lead' if mode == 'new' else 'Edit Lead' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ 'New Lead' if mode == 'new' else 'Edit Lead' }}</h1>
+    <p class="sub">{{ 'Capture the inquiry now so it never gets forgotten.' if mode == 'new' else lead.name }}</p></div>
+</div>
+
+{% if errors %}<div class="flash flash-error">Please fix the highlighted fields below.</div>{% endif %}
+
+<form method="post" class="card form-card" novalidate>
+  <h2 class="form-sec">Customer</h2>
+  <div class="grid-2">
+    {{ m.field('name', 'Customer name', lead, errors, required=True, placeholder='e.g. Jane Smith') }}
+    {{ m.field('phone', 'Phone', lead, errors, type='tel', placeholder='(555) 123-4567') }}
+    {{ m.field('email', 'Email', lead, errors, type='email', placeholder='jane@example.com') }}
+    {{ m.field('address', 'Address', lead, errors, placeholder='Street, city') }}
+  </div>
+
+  <h2 class="form-sec">Job</h2>
+  <div class="grid-2">
+    {{ m.select('service', 'Service requested', SERVICES, lead.get('service'), errors) }}
+    {{ m.select('source', 'Lead source', SOURCES, lead.get('source'), errors) }}
+    {{ m.field('value', 'Estimated job value ($)', lead, errors, type='number', placeholder='0') }}
+    {{ m.select('status', 'Status', STATUSES, lead.get('status'), errors) }}
+    {{ m.field('follow_up', 'Follow-up date', lead, errors, type='date') }}
+  </div>
+  <div class="field">
+    <label for="f-description">Description of problem</label>
+    <textarea id="f-description" name="description" rows="3" placeholder="What does the customer need?">{{ lead.get('description') or '' }}</textarea>
+  </div>
+  <div class="field">
+    <label for="f-notes">Notes</label>
+    <textarea id="f-notes" name="notes" rows="3" placeholder="Internal notes (gate code, best time to call…)">{{ lead.get('notes') or '' }}</textarea>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">{{ 'Create lead' if mode == 'new' else 'Save changes' }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('leads') if mode == 'new' else url_for('lead_detail', lead_id=lead.id) }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Settings</h1><p class="sub">Make LeadTrack look like your business.</p></div></div>
+
+<form method="post" class="card form-card">
+  <div class="field">
+    <label for="f-company">Business name</label>
+    <input id="f-company" name="company" value="{{ company }}" maxlength="60" placeholder="e.g. Summit Roofing">
+    <small>Shown in the sidebar and on your customer request form.</small>
+  </div>
+  <button class="btn btn-primary" type="submit">Save</button>
+</form>
+
+<section class="card form-card">
+  <div class="card-head"><h2>Customer request form</h2><a href="{{ url_for('request_form') }}" target="_blank">Open ↗</a></div>
+  <p>Customers fill this page out and it lands in your lead list as a <strong>New</strong> lead due for follow-up today.</p>
+  <p class="muted">Link: <code>{{ request.host_url }}request</code></p>
+</section>
+{% endblock %}

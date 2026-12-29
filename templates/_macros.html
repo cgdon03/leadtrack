@@ -1,0 +1,31 @@
+{% macro badge(status) %}<span class="badge b-{{ STATUS_CLASS.get(status, 'new') }}">{{ status }}</span>{% endmacro %}
+
+{% macro followup(lead) %}
+{%- set s = lead|fu_state -%}
+{%- if lead.follow_up -%}
+<span class="fu fu-{{ s or 'none' }}">{{ lead.follow_up|day }}{% if s == 'overdue' %} · overdue{% elif s == 'today' %} · today{% endif %}</span>
+{%- else -%}<span class="muted">—</span>{%- endif -%}
+{% endmacro %}
+
+{% macro field(name, label, lead, errors, type='text', placeholder='', required=False) %}
+<div class="field{% if errors.get(name) %} has-error{% endif %}">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req">*</span>{% endif %}</label>
+  <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ lead.get(name) or '' }}" placeholder="{{ placeholder }}"{% if required %} required{% endif %}{% if type == 'number' %} min="0" step="any"{% endif %}>
+  {% if errors.get(name) %}<div class="err">{{ errors[name] }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro select(name, label, options, current, errors={}) %}
+<div class="field{% if errors.get(name) %} has-error{% endif %}">
+  <label for="f-{{ name }}">{{ label }}</label>
+  <select id="f-{{ name }}" name="{{ name }}">
+    {% for o in options %}<option value="{{ o }}"{% if o == current %} selected{% endif %}>{{ o }}</option>{% endfor %}
+  </select>
+  {% if errors.get(name) %}<div class="err">{{ errors[name] }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro activity_icon(type) -%}
+{%- set icons = {'Phone call': '☎', 'Email': '✉', 'Text': '✆', 'Estimate': '$', 'Appointment': '◷', 'Note': '✎', 'Status change': '⇄', 'Created': '+'} -%}
+<span class="ico ico-{{ type|lower|replace(' ', '-') }}" aria-hidden="true">{{ icons.get(type, '•') }}</span>
+{%- endmacro %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Reports</h1><p class="sub">How your pipeline is performing.</p></div>
+  <a class="btn" href="{{ url_for('export_csv') }}">⬇ Export all leads (CSV)</a>
+</div>
+
+<section class="stat-grid report-grid">
+  <div class="stat"><span class="stat-label">Total leads</span><span class="stat-num">{{ r.total }}</span></div>
+  <div class="stat s-won"><span class="stat-label">Conversion rate</span><span class="stat-num">{{ r.conversion }}%</span>
+    <small>{{ r.won }} won of {{ r.total }} leads</small></div>
+  <div class="stat s-sent"><span class="stat-label">Estimated pipeline</span><span class="stat-num">{{ r.pipeline|money }}</span><small>open leads</small></div>
+  <div class="stat s-won"><span class="stat-label">Won job value</span><span class="stat-num">{{ r.won_revenue|money }}</span><small>{{ r.win_rate }}% win rate on closed · recorded lead values</small></div>
+  <div class="stat s-lost"><span class="stat-label">Lost opportunities</span><span class="stat-num">{{ r.lost }}</span><small>{{ r.lost_value|money }} in value</small></div>
+</section>
+
+<div class="two-col">
+  <section class="card">
+    <div class="card-head"><h2>Leads by status</h2></div>
+    {% if r.total %}
+    <ul class="bars">
+      {% for s in STATUSES %}
+      {% set c = r.counts[s] %}
+      <li><span class="bar-label">{{ s }}</span>
+        <span class="bar"><i class="b-{{ STATUS_CLASS[s] }}" style="width: {{ (100 * c / r.total)|round(1) }}%"></i></span>
+        <span class="bar-val">{{ c }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<div class="empty small"><p>Add leads to see the breakdown.</p></div>{% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Where leads come from</h2></div>
+    {% if r.by_source %}
+    <table class="table compact"><thead><tr><th>Source</th><th class="num">Leads</th><th class="num">Won</th><th class="num">Won value</th></tr></thead>
+      <tbody>{% for s in r.by_source %}<tr><td>{{ s.label }}</td><td class="num">{{ s.leads }}</td><td class="num">{{ s.won }}</td><td class="num">{{ s.revenue|money }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<div class="empty small"><p>No data yet.</p></div>{% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Performance by service</h2></div>
+  {% if r.by_service %}
+  <table class="table compact"><thead><tr><th>Service</th><th class="num">Leads</th><th class="num">Won</th><th class="num">Won value</th></tr></thead>
+    <tbody>{% for s in r.by_service %}<tr><td>{{ s.label }}</td><td class="num">{{ s.leads }}</td><td class="num">{{ s.won }}</td><td class="num">{{ s.revenue|money }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}<div class="empty small"><p>No data yet.</p></div>{% endif %}
+</section>
+{% endblock %}

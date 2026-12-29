@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Follow-ups{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Follow-ups</h1><p class="sub">Leads whose follow-up date is today or overdue.</p></div>
+</div>
+
+{% if due %}
+<div class="card">
+  <ul class="list followups">
+    {% for l in due %}
+    <li class="fu-item">
+      <a class="row-link" href="{{ url_for('lead_detail', lead_id=l.id) }}">
+        <span class="avatar">{{ l.name|initials }}</span>
+        <span class="grow"><strong>{{ l.name }}</strong>
+          <small>{{ l.service }} · {{ l.value|money }}{% if l.phone %} · {{ l.phone }}{% endif %}</small></span>
+        {{ m.badge(l.status) }}
+        {{ m.followup(l) }}
+      </a>
+      <div class="fu-actions">
+        {% if l.phone %}<a class="btn btn-sm" href="tel:{{ l.phone }}">Call</a>{% endif %}
+        {% for d, label in [(1, 'Tomorrow'), (3, '+3 days'), (7, '+1 week')] %}
+        <form method="post" action="{{ url_for('lead_followup', lead_id=l.id) }}">
+          <input type="hidden" name="action" value="snooze"><input type="hidden" name="days" value="{{ d }}">
+          <input type="hidden" name="next" value="{{ url_for('followups') }}">
+          <button class="btn btn-sm" type="submit">{{ label }}</button></form>
+        {% endfor %}
+        <form method="post" action="{{ url_for('lead_followup', lead_id=l.id) }}">
+          <input type="hidden" name="action" value="clear"><input type="hidden" name="next" value="{{ url_for('followups') }}">
+          <button class="btn btn-sm btn-ghost" type="submit">Mark done</button></form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% else %}
+<div class="empty card"><div class="empty-ico ok">✓</div><h2>You're all caught up</h2>
+  <p>No follow-ups are due today. Nice work.</p></div>
+{% endif %}
+
+{% if upcoming %}
+<h2 class="section-title">Coming up</h2>
+<div class="card"><ul class="list">
+  {% for l in upcoming %}
+  <li><a class="row-link" href="{{ url_for('lead_detail', lead_id=l.id) }}">
+    <span class="avatar">{{ l.name|initials }}</span>
+    <span class="grow"><strong>{{ l.name }}</strong><small>{{ l.service }} · {{ l.value|money }}</small></span>
+    {{ m.badge(l.status) }} {{ m.followup(l) }}</a></li>
+  {% endfor %}
+</ul></div>
+{% endif %}
+{% endblock %}
